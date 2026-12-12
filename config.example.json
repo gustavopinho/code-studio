@@ -1,0 +1,6 @@
+{
+  "language": "pt-BR",
+  "jira": { "url": "https://yourcompany.atlassian.net", "email": "you@company.com", "criteria_field": "customfield_10050" },
+  "azure": { "org": "myorg", "project": "MyProject", "repo": "" },
+  "gitlab": { "url": "https://gitlab.com" }
+}

@@ -1,0 +1,3 @@
+# The code-studio core uses only the Python 3.10+ standard library.
+# Optional: read requirements from PDF
+pymupdf>=1.24

@@ -1,0 +1,17 @@
+{
+  "repo": "",
+  "base": "",
+  "description": "",
+  "language": "pt-BR",
+  "owners": {},
+  "default_owners": true,
+  "detect": true,
+  "modules": [],
+  "extra_commands": {},
+  "require_tests": true,
+  "conventions": {
+    "commits": "conventional (feat|fix|refactor|test|docs|chore)(scope): summary — FR-NNN",
+    "branches": "feature/<ticket>-<summary>, fix/<ticket>-<summary>",
+    "code_language": "the repo's own (do not translate existing names)"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "large_file_kb": 500,
+  "large_diff_lines": 800,
+  "command_timeout_s": 900,
+  "hook_timeout_s": 90,
+  "max_summary_lines": 12,
+  "max_error_output": 6
+}
