@@ -16,7 +16,8 @@ import re
 import core
 
 RE_REQ = re.compile(r'^#{2,4}\s+((?:FR|NFR|BR)-\d{3})\b\s*[—–:-]?\s*(.*)$')
-RE_AC = re.compile(r'\b(AC-(\d{3})\.(\d+))\b')
+# a criterion starts its line (after a bullet, number, table bar or bold); an AC in the middle of a line is a citation
+RE_AC = re.compile(r'^\s*(?:(?:[-*+]|\d+[.)]|\|)\s*)?(?:\[[ xX]\]\s*)?[*_`]*(AC-(\d{3})\.(\d+))\b')
 RE_ID = re.compile(r'\b((?:FR|NFR|BR)-\d{3})\b')
 RE_TASK = re.compile(r'^\s*[-*]\s*\[( |x|X|~)\]\s*(T-\d{2,3})\b\s*(?:\[([^\]]+)\])?\s*(.*)$')
 RE_FIELD = re.compile(r'\*\*(Priority|Prioridade|Status|Source|Origem)\s*:?\*\*\s*:?\s*([^|*\n]+)', re.I)
@@ -32,7 +33,7 @@ AMBIGUOUS = ['fast', 'quick', 'easy', 'user-friendly', 'intuitive', 'adequate', 
              'vários', 'alguns']
 RE_AMB = re.compile(r'(?<![\w-])(%s)(?![\w-])' % '|'.join(re.escape(a) for a in AMBIGUOUS), re.I)
 RE_METRIC = re.compile(r'\d')
-OPEN_POINT = ('[?]', 'tbd', 'to be defined', 'a definir')
+RE_OPEN = re.compile(r'\[\?\]|\b(?:tbd|to be defined|a definir)\b', re.I)
 
 
 def read_requirements(path):
@@ -109,8 +110,7 @@ def check(cfg, trace=False):
         amb = sorted(set(a.lower() for a in RE_AMB.findall(r['title'] + '\n' + r['text'])))
         if amb:
             out.append(finding('R04', 'warning', where, '%s with ambiguous term: %s' % (r['id'], ', '.join(amb))))
-        low = r['text'].lower()
-        if any(o in low for o in OPEN_POINT):
+        if RE_OPEN.search(r['text']):
             out.append(finding('R06', 'warning', where, '%s with an open point ([?], TBD)' % r['id']))
     tasks = read_plan(plan_file)
     if tasks:

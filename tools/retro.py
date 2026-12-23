@@ -71,6 +71,8 @@ def record_qa(project, res):
             d.get('by', {}).pop(key, None)
         cnt = {}
         for f in findings:
+            if f['level'] == 'info':                              # nothing to learn from (e.g. stage not run)
+                continue
             c = cnt.setdefault(f['code'], [0, 0, f['owner']])
             c[0] += 1
             c[1] += f['level'] == 'ignored'

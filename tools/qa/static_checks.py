@@ -5,7 +5,7 @@ import os
 import re
 
 import core
-from qa import finding, limits
+from qa import finding, limits, sql_checks
 
 RE_SECRETS = [
     re.compile(r'AKIA[0-9A-Z]{16}'),                                         # AWS
@@ -101,6 +101,11 @@ def check_files(cfg, files, base=None, diff_level=True):
                 out.append(finding('E03', where=where, msg='debugging: %s' % txt.strip()[:70], owner=owner))
             if RE_TODO.search(txt):
                 out.append(finding('E05', where=where, msg=txt.strip()[:80], owner=owner))
+        if not is_test and added and ext in sql_checks.LANGS:
+            new = {n for n, _ in added}
+            for n, first, last in sql_checks.find(ext, core.read_text(full, 2_000_000)):
+                if new.intersection(range(first, last + 1)):
+                    out.append(finding('E07', where='%s:%d' % (path, n), owner=owner))
     if not diff_level:                                        # hook: one file only, no whole-diff rules
         return out
     if total_added > lim['large_diff_lines']:

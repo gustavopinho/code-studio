@@ -11,6 +11,7 @@ import sys
 import core
 import requirements
 import stack
+from qa import headline
 
 ALL = ['git', 'stack', 'structure', 'languages', 'entrypoints', 'largest', 'requirements', 'plan', 'qa']
 ENTRYPOINTS = re.compile(r'(^|/)(Program\.cs|Startup\.cs|main\.(ts|js|py|go|rs)|index\.(ts|tsx|js)|app\.(py|ts|js|module\.ts)|'
@@ -117,9 +118,7 @@ def section_qa(cfg):
         return []
     out = ['## last QA']
     for stage, d in qa.items():
-        e = sum(f['level'] == 'error' for f in d['findings'])
-        w = sum(f['level'] == 'warning' for f in d['findings'])
-        out.append('  %s: %d error(s), %d warning(s) (%s)' % (stage, e, w, d['when']))
+        out.append('  %s: %s (%s)' % (stage, headline(d['findings']), d['when']))
     return out
 
 
