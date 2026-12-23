@@ -8,8 +8,10 @@ Request: **$ARGUMENTS**. Start by reading only `projects/<project>/STATE.md`.
    and `python studio.py trace <project>`.
 2. In PARALLEL (one message): `code-reviewer` and `security-reviewer` with the material, the round number, the project
    language and the user's focus. A text/config-only change with no code → only the code-reviewer.
-3. "blocker" items: group them by owner and call each owner once (in parallel); run QA again; round 2 only on what
-   changed. At most 2 rounds.
+   When both finish, append `round_<N>_security.md` as is to `round_<N>.md` (it already starts with "## Security"). If
+   it has a blocker and the report's verdict is not REJECTED, change the verdict to REJECTED.
+3. "blocker" items: fix the small ones yourself (a few edits in one area); group the rest by owner and call each owner
+   once (in parallel). Run QA again; round 2 only on what changed. At most 2 rounds.
 4. Leftover "major"/"minor" items → pending list in STATE.md (per owner) and the user's questions. Findings QA did
    not catch → `python studio.py retro add ... --origin reviewer`.
 5. Show the user the verdict and the summary table (blockers fixed, reservations open).

@@ -25,5 +25,5 @@ the repo's PRs/CHANGELOG already use another one.
 - Repo README/docs: only where the change alters installation, configuration or usage.
 
 ## Output
-Up to 10 lines: files generated and what is left to decide (e.g. version, deployment date). Do not open the PR: the
+Reply with only what the orchestrator needs next: files generated and what is left to decide (e.g. version, deployment date). Do not open the PR: the
 orchestrator does that with the user (`gh pr create --body-file delivery/pr.md`, or the Azure DevOps/GitLab equivalent).

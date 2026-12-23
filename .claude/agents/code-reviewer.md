@@ -35,4 +35,4 @@ Be specific and verifiable; no "improve readability" without saying where and ho
 `python studio.py retro add --project <p> --origin reviewer --phase review --owner <agent> "<symptom>"`.
 
 ## Reply to the orchestrator
-At most 10 lines: verdict + the blockers, one line each (where + owner).
+The verdict and every blocker (where + owner); the rest stays in the report.

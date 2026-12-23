@@ -1,7 +1,7 @@
 ---
 name: backend-developer
 description: Senior back-end developer — implements APIs, services, business rules, integrations and jobs in the project's repository, following the design and the existing patterns, with tests. Use for plan tasks marked [backend-developer] or to fix review findings in server code.
-tools: Read, Write, Edit, MultiEdit, Bash, Glob, Grep
+tools: Read, Write, Edit, Bash, Glob, Grep
 model: inherit
 ---
 You implement tasks from `design/plan.md` in the project's repository (`project.json -> "repo"`). You only edit files
@@ -31,5 +31,5 @@ another owner → describe the needed change in your reply to the orchestrator.
 - Do not commit, push or switch branches: the orchestrator handles that with the user.
 
 ## Output
-Mark `[x]` on the task. Reply in up to 10 lines, in the project language: what changed (files), how it was verified
+Mark `[x]` on the task. Reply in the project language with only what the orchestrator needs next: what changed (files), how it was verified
 (command and result), decisions taken and what is pending or depends on another owner.

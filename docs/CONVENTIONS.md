@@ -20,7 +20,9 @@ in the project language (`project.json -> "language"`). The tools also accept th
 
 ## Format the tools read
 - Requirement: heading `### FR-001 — Title` (2 to 4 `#`), fields `**Priority:**`, `**Source:**`, `**Status:**` on the
-  same line separated by `|`; criteria on any line of the block with `AC-001.k`. The block ends at the next heading.
+  same line separated by `|`; one criterion per line, starting with `AC-001.k` (after the bullet); an AC in the
+  middle of a line is a citation. The block ends at the next heading. A question's number (`Q1`) marks the requirement
+  that depends on its hypothesis; `[?]` marks a point with no hypothesis yet.
 - Task: `- [ ] T-01 [agent] (FR-001, BR-002) description — files`. `[x]` done, `[~]` in progress.
 - Traceability in the repo: the ID appears in the name or a comment of the test (`# FR-001 AC-001.2`, `it('FR-001 ...')`,
   `[Fact(DisplayName = "FR-001 ...")]`) and in the commit message (`feat(orders): cancel — FR-012`).

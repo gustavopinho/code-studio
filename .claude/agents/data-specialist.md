@@ -29,5 +29,5 @@ You take care of the database. You only edit migrations, schemas, SQL, seeds and
 - Migration with a schema change: remind in the notes that rolling back the release does not undo the database (snapshot first).
 
 ## Output
-Mark `[x]` on the task. Up to 10 lines, in the project language: migrations created, impact on existing data,
+Mark `[x]` on the task. Reply in the project language with only what the orchestrator needs next: migrations created, impact on existing data,
 rollback, deployment order.

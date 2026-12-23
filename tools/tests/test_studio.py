@@ -114,6 +114,86 @@ class TestStaticChecks(Base):
         res, _, _ = run.execute(self.cfg, ['static'], files=['api/app/n.py'])
         self.assertEqual([f['level'] for f in res['static']], ['ignored'])
 
+    def sql_lines(self, name, code):
+        """Lines where E07 is reported for a file with this code."""
+        write(self.repo, name, code)
+        res = static_checks.check_files(self.cfg, [name], 'HEAD', diff_level=False)
+        return [int(f['where'].rsplit(':', 1)[1]) for f in res if f['code'] == 'E07']
+
+    def test_sql_built_with_variables(self):
+        unsafe = {
+            'fstring.py': 'q = f"SELECT * FROM t WHERE id = {x}"\n',
+            'fstring2.py': 'q = (\n    "SELECT * FROM t "\n    f"WHERE id = {x}"\n)\n',
+            'triple.py': 'q = f"""\n    select a\n    from t\n    where id = {x}\n"""\n',
+            'percent.py': 'q = "DELETE FROM t WHERE id = %s" % x\n',
+            'format.py': 'q = "UPDATE t SET a = {}".format(x)\n',
+            'concat.py': 'q = "SELECT * FROM t WHERE id = " + x\n',
+            'constant.py': 'q = "SELECT * FROM " + TABLE + " WHERE id = " + x\n',
+            'a.ts': 'db.query(`SELECT * FROM t WHERE id = ${req.id}`)\n',
+            'b.js': "db.query('SELECT * FROM t WHERE id = ' + id)\n",
+            'A.cs': 'var q = $"SELECT * FROM T WHERE Id = {id}";\n',
+            'B.cs': 'ctx.T.FromSqlRaw($"SELECT * FROM T WHERE Id = {id}");\n',
+            'A.java': 'String q = "SELECT * FROM t WHERE id = " + id;\n',
+            'B.java': 'String q = String.format("SELECT * FROM t WHERE id = %s", id);\n',
+            'A.kt': 'val q = "SELECT * FROM t WHERE id = $id"\n',
+            'a.php': '<?php $q = "SELECT *\nFROM t WHERE id = $id";\n',
+            'b.php': "<?php $q = 'SELECT * FROM t WHERE id = ' . $id;\n",
+            'a.go': 'q := fmt.Sprintf("SELECT * FROM t WHERE id = %s", id)\n',
+            'a.rb': 'q = "SELECT * FROM t WHERE id = #{id}"\n',
+            'a.rs': 'let q = format!("SELECT * FROM t WHERE id = {}", id);\n',
+        }
+        for name, code in unsafe.items():
+            with self.subTest(name):
+                self.assertEqual(len(self.sql_lines('api/app/' + name, code)), 1)
+        self.assertEqual(self.sql_lines('api/app/triple.py', unsafe['triple.py']), [4], 'points at the variable')
+
+    def test_parameterized_sql_makes_no_noise(self):
+        safe = {
+            'param.py': 'c.execute("SELECT * FROM t WHERE id = ?", (x,))\nc.execute("SELECT * FROM t WHERE id = %s", (x,))\n',
+            'constant.py': 'q = f"SELECT * FROM {TABLE} WHERE id = ?"\nr = "SELECT * FROM " + db.TABLE\n',
+            'escaped.py': 'q = f"SELECT \'{{}}\' FROM t"\n',
+            'prose.py': 'm = f"Update of {x} failed"\nn = f"could not select {x} from the list"\n',
+            'tag.ts': 'await prisma.$queryRaw`SELECT * FROM t WHERE id = ${id}`\n',
+            'Ef.cs': 'ctx.T.FromSqlInterpolated($"SELECT * FROM T WHERE Id = {id}");\nctx.T.FromSql($"SELECT * FROM T WHERE Id = {id}");\n',
+            'p.php': "<?php $q = 'SELECT * FROM t WHERE id = $id';\n",
+            'p.go': 'db.Query("SELECT * FROM t WHERE id = $1", id)\n',
+        }
+        for name, code in safe.items():
+            with self.subTest(name):
+                self.assertEqual(self.sql_lines('api/app/' + name, code), [])
+        self.assertEqual(self.sql_lines('api/tests/test_q.py', 'q = f"SELECT * FROM t WHERE id = {x}"\n'), [], 'tests do not count')
+
+    def test_old_sql_makes_no_noise(self):
+        write(self.repo, 'api/app/q.py', 'q = f"SELECT * FROM t WHERE id = {x}"\n')
+        sh(self.repo, 'git', 'add', '-A')
+        sh(self.repo, 'git', 'commit', '-qm', 'x')
+        self.assertEqual(self.sql_lines('api/app/q.py', 'q = f"SELECT * FROM t WHERE id = {x}"\ny = 1\n'), [])
+
+
+class TestStageNotRun(Base):
+    def lint(self, *modules):
+        """First line of the summary of the lint stage with these modules (command None = not configured)."""
+        self.cfg['modules'] = [{'path': p, 'stack': 'python', 'commands': {'lint': c, 'format': None}} for p, c in modules]
+        self.cfg['detect'] = False
+        self.res, _, _ = run.execute(self.cfg, ['lint'])
+        lines, errors = run.summary(self.res)
+        self.assertEqual((len(lines), errors), (1, 0))
+        return lines[0]
+
+    def test_summary_says_what_did_not_run(self):
+        ok = '"%s" -c ""' % sys.executable
+        self.assertEqual(self.lint(('api', None), ('web', None)), '[qa:lint] not run (no command detected)')
+        self.assertEqual(self.lint(('api', ok), ('web', None)), '[qa:lint] 0 error(s) · 0 warning(s) · not run in: web')
+        self.assertEqual(self.lint(('api', ok), ('web', ok)), '[qa:lint] 0 error(s) · 0 warning(s)')
+
+    def test_map_says_it_and_retro_does_not_count_it(self):
+        import project_map
+        import retro
+        self.lint(('api', None))
+        run.save(self.cfg, self.res, 'main', 0)
+        self.assertIn('lint: not run (no command detected)', '\n'.join(project_map.generate(self.cfg, ['qa'])))
+        self.assertNotIn('X02', core.read_json(retro._f('stats.json')))
+
 
 class TestRequirements(Base):
     REQ = ('# R\n\n### FR-001 — Add\n- **Priority:** Must | **Status:** approved\n- AC-001.1 — Given 1 and 2, then 3.\n\n'
@@ -141,6 +221,25 @@ class TestRequirements(Base):
         # FR-002 without AC (R01) and ambiguous (R04); BR-003 with an AC of another number (R03); T-02: FR-009 (D02),
         # no owner (D03); FR-002, NFR-001 and BR-003 without a task (R02); FR-004 cancelled does not count
         self.assertEqual(codes, ['D02', 'D03', 'R01', 'R02', 'R02', 'R02', 'R03', 'R04'])
+
+    def test_cited_criteria_are_not_counted(self):
+        write(self.dir, 'requirements/requirements.md',
+              '### FR-001 — Cancel\n- AC-001.1 — Given x, then y.\n  - **AC-001.2** — Given AC-001.1 done, then z (Q1).\n'
+              '| AC-001.3 | Given w, then k |\nAC-001.4 — Given v, then j.\n- **Notes:** see AC-001.1 and AC-002.1.\n\n'
+              '### BR-002 — Limit\n- **Notes:** covered by AC-001.1.\n')
+        write(self.dir, 'design/plan.md', '')
+        fr, br = requirements.read_requirements(requirements.paths(self.cfg)[0])
+        self.assertEqual([c['id'] for c in fr['criteria']], ['AC-001.1', 'AC-001.2', 'AC-001.3', 'AC-001.4'])
+        self.assertEqual(br['criteria'], [], 'a citation is not a criterion')
+        self.assertEqual([f['code'] for f in requirements.check(self.cfg)], ['R01'], 'no R03 for citations, no R06 for Q1')
+
+    def test_open_point(self):
+        for text, codes in (('prazo a definir', ['R06']), ('valor [?]', ['R06']), ('limit TBD.', ['R06']),
+                            ('deixar a página definir a ordem', [])):
+            with self.subTest(text):
+                write(self.dir, 'requirements/requirements.md', '### FR-001 — Listar\n- AC-001.1 — Dado x, então %s\n' % text)
+                write(self.dir, 'design/plan.md', '')
+                self.assertEqual([f['code'] for f in requirements.check(self.cfg)], codes)
 
     def test_matrix(self):
         m = {x['id']: x for x in requirements.matrix(self.cfg)}

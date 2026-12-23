@@ -10,7 +10,7 @@ Request: **$ARGUMENTS**. Start by reading only `projects/<project>/STATE.md` and
 3. Order: `data-specialist` first if there is a schema change; then the remaining owners IN PARALLEL (one message with
    all of them), each with all its tasks of the batch, the cited requirements/ACs and the retro lessons.
    The `test-specialist` joins in (tests cite the requirement ID).
-4. After the batch: `python studio.py c qa <project> --stage all`. Errors go back to the owner (grouped, one call per
+4. After the batch: `python studio.py c qa <project> --stage all`. Fix small errors yourself; the rest go back to the owner (grouped, one call per
    owner, in parallel). X01 (missing tool) → tell the user the stack's "install" command; do not invent a result.
 5. Show `git -C <repo> diff --stat` and propose ONE commit per task in the repo's pattern
    (`feat(scope): summary — FR-NNN`). Commit only with the user's "ok"; never push without an explicit request.

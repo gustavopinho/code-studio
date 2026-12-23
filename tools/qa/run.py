@@ -16,7 +16,7 @@ import sys
 import core
 import requirements
 import stack
-from qa import compact, finding, limits, static_checks
+from qa import compact, finding, headline, limits, static_checks
 
 COMMAND_STAGES = {'lint': ('lint', 'L01'), 'format': ('format', 'L01'), 'types': ('typecheck', 'L02'),
                   'tests': ('test', 'T01'), 'build': ('build', 'B01')}
@@ -116,6 +116,11 @@ def execute(cfg, stages, base=None, all_files=False, files=None):
                 out += run_command(cfg, m, key, code, stage)[0]
                 if stage == 'lint':
                     out += run_command(cfg, m, 'format', 'L01', 'format')[0]
+            missing = [m['path'] for m in mods if not m['commands'].get(key)]
+            if len(missing) == len(mods):
+                out.append(finding('X02', where='*'))
+            elif missing:
+                out.append(finding('X02', where=', '.join(missing)))
             res[stage] = out
     ignore = _ignored(cfg)
     return {s: _filter(f, ignore) for s, f in res.items()}, base, len(targets)
@@ -128,7 +133,7 @@ def summary(res, maximum=12):
         e = [f for f in findings if f['level'] == 'error']
         w = [f for f in findings if f['level'] == 'warning']
         errors += len(e)
-        head[stage] = '[qa:%s] %d error(s) · %d warning(s)' % (stage, len(e), len(w))
+        head[stage] = '[qa:%s] %s' % (stage, headline(findings))
         queues[stage] = e + w
     slots = max(0, maximum - len(head))
     show = {k: [] for k in res}

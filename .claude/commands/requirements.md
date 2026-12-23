@@ -12,7 +12,7 @@ Request: **$ARGUMENTS**. Start by reading only `projects/<project>/STATE.md` and
    scope and questions without a hypothesis go back to the analyst in a single call (at most 2 rounds).
 4. Questions that change scope: show them to the user all together, each with the adopted hypothesis (do not block).
 
-**Closeout** (before updating STATE.md): `python studio.py qa <project> --stage requirements` (0 errors, or each one in `qa.json` with a reason)
+**Closeout** (before updating STATE.md): `python studio.py qa <project> --stage quick` (0 errors, or each one in `qa.json` with a reason)
 and `python studio.py retro closeout <project> --phase 1 --rounds R` — copy the trend and the proposals into STATE.md.
 **When the phase ends**: update `projects/<project>/STATE.md` (current phase, completed phases, next action with the exact command, pending items per owner agent, decisions, questions) and tell the user, literally and in the studio language:
 "run /usage, tell me the value (I'll record it) and then /clear before /continue <project>"
