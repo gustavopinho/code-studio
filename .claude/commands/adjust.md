@@ -3,10 +3,11 @@ description: Applies one or several adjustment requests (from the user, the clie
 argument-hint: <project> <list of what to change>
 ---
 Request: **$ARGUMENTS**. **Start** by reading only `projects/<project>/STATE.md` and `python studio.py map <project>`.
-Agent replies: up to 10 lines; do not reread whole files an agent just wrote.
+Agent replies: only what you need to act on; do not reread whole files an agent just wrote.
 
 1. Split the request into items. A behaviour change → first the `requirements-analyst` (new FR/AC or a change with
-   history) and the `solution-architect` (task in the plan); a pure fix → straight to the file owner.
+   history) and the `solution-architect` (task in the plan); a small pure fix → make it yourself;
+   a larger one → the file owner.
    Record each item that came from the client/user: `python studio.py retro add --project <p> --origin client --phase <phase>
    --owner <agent> "<symptom>"` (+ `--code X` if QA already reported it — then the rule needs tightening).
 2. An ambiguous item that is expensive to redo: ONE short question (all of them together); otherwise, execute.

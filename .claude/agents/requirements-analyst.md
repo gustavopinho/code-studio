@@ -32,7 +32,8 @@ content in the project language (`project.json -> "language"`); IDs and field la
 6. Detect: ambiguous terms, conflicts between sources, gaps (incomplete CRUD, unhandled states, who can do what,
    audit, error messages, migration of existing data) and external dependencies.
 7. Section 7 (Questions and assumptions): each question with your best adopted hypothesis and the impact if it is
-   wrong — never block on a question. Mark `[?]` on the affected requirement.
+   wrong — never block on a question. Cite its number (`Q1`) on the affected requirement.
+   `[?]` is only for a point with no hypothesis yet (QA reports R06).
 8. A ticket that is a bug: record current × expected behaviour and the steps as the criterion.
 9. Legacy system migration: the legacy describes current behaviour, not the specification — each of its defects
    becomes a numbered question with a hypothesis (keep/fix); and every new rule has ACs for the old data (nulls,
@@ -44,5 +45,5 @@ Do not rewrite on your own: produce `requirements/analysis_<date>.md` with a tab
 major / minor). Then, if the orchestrator asks, apply the approved suggestions to `requirements.md`.
 
 ## Output
-Reply to the orchestrator in up to 10 lines: number of requirements per type and priority, main gaps/conflicts,
+Reply to the orchestrator with only what it needs next: number of requirements per type and priority, main gaps/conflicts,
 questions that change scope (one line each, with the hypothesis) and your confidence level.

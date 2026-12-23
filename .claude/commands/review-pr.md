@@ -11,7 +11,9 @@ studio yet, create one just for review: `python studio.py new <name> --repo <pat
    in the worktree → X01: give the "install" command and go on with the static stage only; do not install without asking).
 3. Requirements: tickets cited in the description/commits (e.g. PROJ-123, AB#4521, #12) → `python studio.py import <project> ...`
    so the reviewer can check the acceptance criteria; if the project has a `requirements.md`, use it too.
-4. In PARALLEL: `code-reviewer` and `security-reviewer`, writing to `review/pr_<n>/review.md` in the project language.
+4. In PARALLEL, in the project language: `code-reviewer` (writes `review/pr_<n>/review.md`) and `security-reviewer` (writes
+   `review/pr_<n>/security.md`). When both finish, append the second as is to `review.md` (it already starts with
+   "## Security"). If it has a blocker and the report's verdict is not REJECTED, change the verdict to REJECTED.
 5. Show the user the verdict and the blockers. Ask whether to post it: `python studio.py comment <project> <n>
    review/pr_<n>/review.md` (settings asks for confirmation). Never approve/merge the PR.
 6. Items QA did not catch → `python studio.py retro add --origin reviewer ...`. At the end: `python studio.py clean <project>`

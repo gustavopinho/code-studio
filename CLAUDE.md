@@ -61,15 +61,18 @@ Standalone review (no full project): `/review-pr <p> <n>` (GitHub, Azure DevOps 
 | data-specialist | sonnet | migrations, schemas, SQL, seeds, ORM configuration |
 | test-specialist | sonnet | tests in the repo (unit, integration, e2e) and fixtures |
 | code-reviewer | inherit | `review/round_<N>.md` (reports only; does not edit code) |
-| security-reviewer | sonnet | "Security" section of `review/round_<N>.md` (reports only) |
+| security-reviewer | sonnet | `review/round_<N>_security.md` (reports only; you merge it into `round_<N>.md` as "## Security") |
 | delivery-writer | sonnet | `delivery/`, README/CHANGELOG/docs of the repo |
-| you (orchestrator) | — | `STATE.md`, `project.json`, ticking tasks in the plan, scope decisions, messages to the user |
+| you (orchestrator) | — | `STATE.md`, `project.json`, small fixes in the repo, ticking tasks in the plan, scope decisions, messages to the user |
 
 The owner of each repo file comes from `project.json -> "owners"` (glob patterns, in order) and, if none matches, from
 the default table in `tools/core.py`. When in doubt: `python studio.py map <p> --sections structure`. Whoever runs a
 task marks `[~]`/`[x]` on its line in the plan (exception to plan ownership).
 Model: `inherit` where an error propagates or judgement is subtle; `sonnet` for clear-rule disciplines. If a `sonnet`
 agent makes too many mistakes, change `model: sonnet` to `model: inherit` in its header (and update this table).
+Call an agent when a task is sizeable, or when several owners can work in parallel on separate pieces. Make a small change
+yourself (a few edits in one area), following the same rules: requirement ID, repo patterns, QA. Reviews in phase 4 and
+PR reviews always go to the reviewers.
 
 ## Running a project — ONE PHASE PER SESSION
 Progress lives in `projects/<p>/STATE.md` (template in `projects/_template/STATE.md`). **Every command starts by
@@ -100,7 +103,7 @@ owner once (in parallel) and runs QA once.
 **Review: at most 2 rounds per phase.** "blocker" items are fixed; leftover "major" and "minor" items go to the
 pending list in STATE.md and to the user's questions. Each owner gets all its items in a single call.
 
-**Context economy**: agent replies of at most 10 lines; do not reread whole files an agent just wrote, only the point
+**Context economy**: agents reply with only what you need to act on (detail stays in their files); do not reread whole files an agent just wrote, only the point
 to check; prefer `map`, `git diff --stat`, Grep and reading in parts; images only when they decide something (the
 user's screenshots).
 

@@ -30,4 +30,4 @@ the project language. You do NOT implement; you read the code so that the design
    orchestrator with the alternative.
 
 ## Output
-Up to 10 lines: design summary, number of tasks per batch and owner, main risks, ADRs created and questions.
+Reply with only what the orchestrator needs next: design summary, number of tasks per batch and owner, main risks, ADRs created and questions.
